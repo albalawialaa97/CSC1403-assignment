@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CSC1403 — Lab 2 Assignment</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg      : #f7f8fa;
+  --white   : #ffffff;
+  --border  : #e2e6ed;
+  --text    : #1a202c;
+  --muted   : #64748b;
+  --grad1   : #7c5cbf;
+  --grad2   : #c06ab4;
+  --accent  : #7c5cbf;
+  --green   : #059669;
+  --yellow  : #d97706;
+  --code-bg : #1e2433;
+}
+
+body {
+  background  : var(--bg);
+  color       : var(--text);
+  font-family : 'IBM Plex Sans', sans-serif;
+  font-size   : 15px;
+  line-height : 1.7;
+}
+
+/* gradient helpers */
+.grad-text {
+  background              : linear-gradient(135deg, var(--grad1), var(--grad2));
+  -webkit-background-clip : text;
+  -webkit-text-fill-color : transparent;
+  background-clip         : text;
+}
+.grad-bg {
+  background : linear-gradient(135deg, var(--grad1), var(--grad2));
+}
+
+.page {
+  max-width : 860px;
+  margin    : 0 auto;
+  padding   : 0 20px 80px;
+}
+
+/* ── top bar ── */
+.topbar {
+  background    : var(--white);
+  border-bottom : 1px solid var(--border);
+  padding       : 12px 0;
+  position      : sticky;
+  top           : 0;
+  z-index       : 100;
+}
+.topbar-inner {
+  max-width       : 860px;
+  margin          : 0 auto;
+  padding         : 0 20px;
+  display         : flex;
+  align-items     : center;
+  justify-content : space-between;
+}
+.topbar-left {
+  display     : flex;
+  align-items : center;
+  gap         : 10px;
+}
+/* small logo in topbar */
+.logo-sm {
+  width           : 26px;
+  height          : 26px;
+  border-radius   : 50%;
+  background      : linear-gradient(135deg, #7c5cbf, #c06ab4);
+  color           : #fff;
+  font-weight     : 700;
+  font-size       : 0.72rem;
+  display         : flex;
+  align-items     : center;
+  justify-content : center;
+  flex-shrink     : 0;
+}
+.topbar-title {
+  font-weight : 700;
+  font-size   : 0.88rem;
+}
+.topbar-meta {
+  font-family : 'IBM Plex Mono', monospace;
+  font-size   : 0.7rem;
+  color       : var(--muted);
+}
+
+/* ── hero ── */
+.hero {
+  padding       : 48px 0 40px;
+  border-bottom : 1px solid var(--border);
+  margin-bottom : 36px;
+  display       : flex;
+  gap           : 36px;
+  align-items   : flex-start;
+}
+.hero-left { flex: 1; }
+
+/* big logo */
+.logo-big {
+  width           : 90px;
+  height          : 90px;
+  border-radius   : 50%;
+  background      : linear-gradient(135deg, #7c5cbf, #c06ab4);
+  color           : #fff;
+  font-weight     : 700;
+  font-size       : 2rem;
+  display         : flex;
+  align-items     : center;
+  justify-content : center;
+  flex-shrink     : 0;
+  box-shadow      : 0 4px 24px rgba(124,92,191,.3);
+}
+
+.hero-tag {
+  display       : inline-block;
+  font-family   : 'IBM Plex Mono', monospace;
+  font-size     : 0.7rem;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  background    : linear-gradient(135deg, var(--grad1), var(--grad2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  border        : 1px solid rgba(124,92,191,.25);
+  border-radius : 4px;
+  padding       : 4px 10px;
+  margin-bottom : 14px;
+  background-color: rgba(124,92,191,.06);
+}
+.hero h1 {
+  font-size     : 1.9rem;
+  font-weight   : 700;
+  line-height   : 1.2;
+  margin-bottom : 8px;
+}
+.hero-sub {
+  font-family  : 'IBM Plex Mono', monospace;
+  font-size    : 0.8rem;
+  color        : var(--muted);
+  margin-bottom: 22px;
+}
+
+/* info card */
+.info-table {
+  background    : var(--white);
+  border        : 1px solid var(--border);
+  border-left   : 3px solid;
+  border-image  : linear-gradient(180deg, #7c5cbf, #c06ab4) 1;
+  border-radius : 6px;
+  overflow      : hidden;
+  display       : inline-block;
+  min-width     : 340px;
+}
+.info-row {
+  display      : flex;
+  align-items  : center;
+  border-bottom: 1px solid var(--border);
+}
+.info-row:last-child { border-bottom: none; }
+.info-key {
+  font-family : 'IBM Plex Mono', monospace;
+  font-size   : 0.7rem;
+  color       : var(--muted);
+  width       : 130px;
+  padding     : 9px 14px;
+  background  : #f8fafc;
+  border-right: 1px solid var(--border);
+  flex-shrink : 0;
+}
+.info-val {
+  font-size   : 0.85rem;
+  font-weight : 500;
+  padding     : 9px 14px;
+}
+
+/* marks badge */
+.marks-badge {
+  display         : inline-flex;
+  align-items     : center;
+  gap             : 8px;
+  background      : linear-gradient(135deg, #7c5cbf, #c06ab4);
+  color           : #fff;
+  border-radius   : 6px;
+  padding         : 10px 22px;
+  font-weight     : 700;
+  font-size       : 1rem;
+  margin-top      : 18px;
+  box-shadow      : 0 2px 12px rgba(124,92,191,.3);
+}
+
+/* workflow */
+.workflow {
+  display   : flex;
+  flex-wrap : wrap;
+  background: var(--white);
+  border    : 1px solid var(--border);
+  border-radius: 8px;
+  overflow  : hidden;
+  margin-top: 28px;
+}
+.wf-step {
+  flex       : 1;
+  text-align : center;
+  padding    : 11px 6px;
+  font-size  : 0.72rem;
+  font-family: 'IBM Plex Mono', monospace;
+  color      : var(--muted);
+  border-right: 1px solid var(--border);
+  min-width  : 80px;
+}
+.wf-step:last-child { border-right: none; }
+.wf-step .wi { font-size: 1.1rem; display: block; margin-bottom: 3px; }
+.wf-step.on {
+  background              : rgba(124,92,191,.05);
+  background              : linear-gradient(135deg,rgba(124,92,191,.07),rgba(192,106,180,.07));
+  color                   : var(--grad1);
+  font-weight             : 600;
+}
+
+/* ── question card ── */
+.qcard {
+  background    : var(--white);
+  border        : 1px solid var(--border);
+  border-radius : 8px;
+  margin-bottom : 20px;
+  overflow      : hidden;
+}
+.qcard-head {
+  display       : flex;
+  align-items   : center;
+  gap           : 14px;
+  padding       : 15px 20px;
+  border-bottom : 1px solid var(--border);
+  background    : #f8fafc;
+}
+.q-num {
+  width           : 32px;
+  height          : 32px;
+  border-radius   : 50%;
+  background      : linear-gradient(135deg, #7c5cbf, #c06ab4);
+  color           : #fff;
+  font-weight     : 700;
+  font-size       : 0.85rem;
+  font-family     : 'IBM Plex Mono', monospace;
+  display         : flex;
+  align-items     : center;
+  justify-content : center;
+  flex-shrink     : 0;
+  box-shadow      : 0 2px 8px rgba(124,92,191,.25);
+}
+.q-title { flex: 1; }
+.q-title h3 { font-size: 0.97rem; font-weight: 700; }
+.q-title p  {
+  font-family : 'IBM Plex Mono', monospace;
+  font-size   : 0.72rem;
+  color       : var(--muted);
+  margin-top  : 1px;
+}
+.q-marks {
+  font-family   : 'IBM Plex Mono', monospace;
+  font-size     : 0.72rem;
+  font-weight   : 600;
+  background    : linear-gradient(135deg, #7c5cbf, #c06ab4);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  border        : 1px solid rgba(124,92,191,.25);
+  border-radius : 4px;
+  padding       : 3px 10px;
+  white-space   : nowrap;
+  background-color: rgba(124,92,191,.06);
+}
+
+.qcard-body { padding: 18px 22px; }
+.qcard-body > p { font-size: 0.9rem; color: #374151; margin-bottom: 14px; }
+
+/* task list */
+.task-list { list-style: none; margin-bottom: 0; }
+.task-list li {
+  display     : flex;
+  align-items : flex-start;
+  gap         : 10px;
+  padding     : 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size   : 0.88rem;
+  line-height : 1.6;
+}
+.task-list li:last-child { border-bottom: none; }
+.task-num {
+  font-family   : 'IBM Plex Mono', monospace;
+  font-size     : 0.68rem;
+  font-weight   : 600;
+  background    : linear-gradient(135deg, #7c5cbf, #c06ab4);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  border        : 1px solid rgba(124,92,191,.25);
+  border-radius : 3px;
+  padding       : 1px 6px;
+  margin-top    : 2px;
+  flex-shrink   : 0;
+  background-color: rgba(124,92,191,.05);
+}
+
+/* empty code area */
+.code-area {
+  background    : var(--code-bg);
+  border-radius : 6px;
+  overflow      : hidden;
+  margin-top    : 14px;
+}
+.code-area-head {
+  display       : flex;
+  align-items   : center;
+  gap           : 6px;
+  padding       : 7px 14px;
+  background    : #252d3d;
+  border-bottom : 1px solid rgba(255,255,255,.05);
+  font-family   : 'IBM Plex Mono', monospace;
+  font-size     : 0.68rem;
+  color         : #a78bfa;
+}
+.code-area-head .pd { width:5px;height:5px;border-radius:50%;background:#a78bfa; }
+.code-area pre {
+  padding     : 18px;
+  font-family : 'IBM Plex Mono', monospace;
+  font-size   : 0.77rem;
+  line-height : 1.75;
+  color       : #585b70;
+  white-space : pre;
+  min-height  : 80px;
+}
+
+/* dataset block */
+.dataset-block {
+  background    : var(--code-bg);
+  border-radius : 6px;
+  overflow      : hidden;
+  margin-bottom : 14px;
+}
+.dataset-block .dh {
+  display      : flex;
+  align-items  : center;
+  gap          : 6px;
+  padding      : 7px 14px;
+  background   : #252d3d;
+  border-bottom: 1px solid rgba(255,255,255,.05);
+  font-family  : 'IBM Plex Mono', monospace;
+  font-size    : 0.68rem;
+  color        : #89b4fa;
+}
+.dataset-block .dh .pd { width:5px;height:5px;border-radius:50%;background:#89b4fa; }
+.dataset-block pre {
+  padding     : 14px 16px;
+  font-family : 'IBM Plex Mono', monospace;
+  font-size   : 0.77rem;
+  line-height : 1.75;
+  color       : #cdd6f4;
+}
+.kw { color:#cba6f7; }
+.st { color:#a6e3a1; }
+.nm { color:#fab387; }
+.cm { color:#585b70; font-style:italic; }
+
+/* data table */
+.data-table {
+  width           : 100%;
+  border-collapse : collapse;
+  font-size       : 0.83rem;
+  font-family     : 'IBM Plex Mono', monospace;
+  margin-top      : 12px;
+}
+.data-table th {
+  background    : rgba(124,92,191,.08);
+  padding       : 8px 14px;
+  text-align    : center;
+  font-weight   : 600;
+  font-size     : 0.75rem;
+  border        : 1px solid var(--border);
+  color         : var(--grad1);
+}
+.data-table td {
+  padding    : 7px 14px;
+  border     : 1px solid var(--border);
+  text-align : center;
+  color      : #374151;
+}
+.data-table tr:nth-child(even) td { background: #f8fafc; }
+
+/* marking scheme table */
+.mark-table {
+  width           : 100%;
+  border-collapse : collapse;
+  font-size       : 0.84rem;
+}
+.mark-table th {
+  background  : rgba(124,92,191,.07);
+  padding     : 9px 14px;
+  text-align  : left;
+  font-weight : 600;
+  font-size   : 0.78rem;
+  border      : 1px solid var(--border);
+  color       : var(--grad1);
+}
+.mark-table td {
+  padding        : 9px 14px;
+  border         : 1px solid var(--border);
+  vertical-align : top;
+}
+.mark-table tr:nth-child(even) td { background: #f8fafc; }
+.mark-pill {
+  display         : inline-flex;
+  align-items     : center;
+  justify-content : center;
+  min-width       : 28px;
+  height          : 22px;
+  border-radius   : 4px;
+  font-weight     : 700;
+  font-size       : 0.75rem;
+  font-family     : 'IBM Plex Mono', monospace;
+  background      : linear-gradient(135deg, #7c5cbf, #c06ab4);
+  color           : #fff;
+  padding         : 0 6px;
+}
+
+/* checklist */
+.checklist { list-style: none; }
+.checklist li {
+  display      : flex;
+  align-items  : center;
+  gap          : 10px;
+  padding      : 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size    : 0.88rem;
+}
+.checklist li:last-child { border-bottom: none; }
+.check-box {
+  width         : 18px; height: 18px;
+  border        : 2px solid var(--border);
+  border-radius : 4px;
+  flex-shrink   : 0;
+}
+
+/* note box */
+.note-box {
+  background    : rgba(124,92,191,.05);
+  border        : 1px solid rgba(124,92,191,.2);
+  border-radius : 6px;
+  padding       : 14px 18px;
+  font-size     : 0.85rem;
+  color         : #5b3fa6;
+  margin-bottom : 22px;
+}
+.note-box strong { color: #4c2e9c; }
+
+/* footer */
+footer {
+  border-top : 1px solid var(--border);
+  padding    : 20px 0;
+  text-align : center;
+  font-size  : 0.78rem;
+  color      : var(--muted);
+  margin-top : 40px;
+}
+
+::-webkit-scrollbar { width:4px; height:4px; }
+::-webkit-scrollbar-thumb { background:#a78bfa; border-radius:99px; }
+
+@media(max-width:600px) {
+  .hero { flex-direction: column-reverse; align-items: center; text-align: center; }
+  .info-table { min-width: unset; width: 100%; }
+}
+@media print {
+  .topbar { display: none; }
+  .page { padding-top: 20px; }
+  .qcard { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="topbar-left">
+      <div class="logo-sm">A</div>
+      <div class="topbar-title">CSC1403 — Lab 2 Assignment</div>
+    </div>
+    <div class="topbar-meta">Alaa Albalawi &nbsp;·&nbsp; University of Tabuk</div>
+  </div>
+</div>
+
+<div class="page">
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-left">
+    <div class="hero-tag">📋 Assignment Sheet</div>
+    <h1>Lab 2 — <span class="grad-text">Linear Regression</span></h1>
+    <p class="hero-sub">CSC1403 · University of Tabuk · Submit on Google Colab</p>
+
+    <div class="info-table">
+      <div class="info-row">
+        <div class="info-key">Course</div>
+        <div class="info-val">CSC1403 — Introduction to ML</div>
+      </div>
+      <div class="info-row">
+        <div class="info-key">Assignment</div>
+        <div class="info-val">Lab 2 — Linear Regression</div>
+      </div>
+      <div class="info-row">
+        <div class="info-key">Instructor</div>
+        <div class="info-val">Alaa Albalawi</div>
+      </div>
+      <div class="info-row">
+        <div class="info-key">Format</div>
+        <div class="info-val">Google Colab (.ipynb)</div>
+      </div>
+      <div class="info-row">
+        <div class="info-key">Total Marks</div>
+        <div class="info-val"><strong>10 marks</strong></div>
+      </div>
+    </div>
+
+    <div class="marks-badge">🎯 10 Marks Total</div>
+  </div>
+
+  <!-- big logo -->
+  <div class="logo-big">A</div>
+</div>
+
+<!-- workflow -->
+<div class="workflow" style="margin-bottom:36px">
+  <div class="wf-step on"><span class="wi">📦</span>Import</div>
+  <div class="wf-step on"><span class="wi">📊</span>Load Data</div>
+  <div class="wf-step on"><span class="wi">🔍</span>Explore</div>
+  <div class="wf-step on"><span class="wi">📈</span>Visualize</div>
+  <div class="wf-step on"><span class="wi">✂️</span>Split</div>
+  <div class="wf-step on"><span class="wi">🤖</span>Train</div>
+  <div class="wf-step on"><span class="wi">✅</span>Evaluate</div>
+</div>
+
+<!-- NOTE -->
+<div class="note-box">
+  <strong>📌 Instructions:</strong> Open the <code style="font-family:'IBM Plex Mono',monospace">.ipynb</code> file in Google Colab.
+  Write your own code in each empty cell. Run all cells without errors. Submit the file on Blackboard.
+</div>
+
+<!-- ═══ GENERAL INSTRUCTIONS ════════════════════════════════ -->
+<div class="qcard">
+  <div class="qcard-head">
+    <div class="q-num" style="background:linear-gradient(135deg,#64748b,#94a3b8)">📖</div>
+    <div class="q-title">
+      <h3>General Instructions</h3>
+      <p>Read before starting</p>
+    </div>
+  </div>
+  <div class="qcard-body">
+    <ul class="task-list">
+      <li><span class="task-num">1</span>Write your <strong>full name</strong> and <strong>student ID</strong> in the table at the top of the notebook.</li>
+      <li><span class="task-num">2</span>Write your own code from scratch in each question cell. Do not copy from other students.</li>
+      <li><span class="task-num">3</span>Run every cell. Make sure there are <strong>no errors</strong> before submitting.</li>
+      <li><span class="task-num">4</span>Do <strong>not</strong> change the dataset values given in Step 0.</li>
+      <li><span class="task-num">5</span>Submit the <code style="font-family:'IBM Plex Mono',monospace">.ipynb</code> file on Blackboard before the deadline.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ═══ DATASET ══════════════════════════════════════════════ -->
+<div class="qcard">
+  <div class="qcard-head">
+    <div class="q-num" style="background:linear-gradient(135deg,#0369a1,#0ea5e9)">📋</div>
+    <div class="q-title">
+      <h3>The Dataset</h3>
+      <p>10 student records — already given in the notebook</p>
+    </div>
+  </div>
+  <div class="qcard-body">
+    <p>You will work with this dataset throughout all questions. It is already provided in the Colab notebook — do not change the values.</p>
+
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>hours_studied</th>
+          <th>previous_score</th>
+          <th>exam_score ← predict this</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>2</td><td>50</td><td>55</td></tr>
+        <tr><td>2</td><td>3</td><td>52</td><td>58</td></tr>
+        <tr><td>3</td><td>4</td><td>55</td><td>62</td></tr>
+        <tr><td>4</td><td>5</td><td>58</td><td>65</td></tr>
+        <tr><td>5</td><td>6</td><td>60</td><td>70</td></tr>
+        <tr><td>6</td><td>7</td><td>63</td><td>74</td></tr>
+        <tr><td>7</td><td>8</td><td>65</td><td>78</td></tr>
+        <tr><td>8</td><td>9</td><td>70</td><td>83</td></tr>
+        <tr><td>9</td><td>10</td><td>72</td><td>87</td></tr>
+        <tr><td>10</td><td>11</td><td>75</td><td>91</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══ Q1 ════════════════════════════════════════════════════ -->
+<div class="qcard">
+  <div class="qcard-head">
+    <div class="q-num">1</div>
+    <div class="q-title">
+      <h3>Load and Display the Data</h3>
+      <p>pandas · DataFrame · shape · columns</p>
+    </div>
+    <div class="q-marks">2 marks</div>
+  </div>
+  <div class="qcard-body">
+    <p>The dataset dictionary is already written for you. Your job is to use it.</p>
+    <ul class="task-list">
+      <li><span class="task-num">a</span>Create a Pandas <strong>DataFrame</strong> from the <code style="font-family:'IBM Plex Mono',monospace">data</code> dictionary.</li>
+      <li><span class="task-num">b</span>Print the <strong>full DataFrame</strong>.</li>
+      <li><span class="task-num">c</span>Print the <strong>shape</strong> — how many rows and columns.</li>
+      <li><span class="task-num">d</span>Print the <strong>column names</strong>.</li>
+    </ul>
+    <div class="code-area">
+      <div class="code-area-head"><span class="pd"></span> Write your code here in Colab</div>
+      <pre># Your code for Question 1</pre>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ Q2 ════════════════════════════════════════════════════ -->
+<div class="qcard">
+  <div class="qcard-head">
+    <div class="q-num">2</div>
+    <div class="q-title">
+      <h3>Explore the Data</h3>
+      <p>describe · mean</p>
+    </div>
+    <div class="q-marks">1 mark</div>
+  </div>
+  <div class="qcard-body">
+    <p>Use Pandas functions to understand the data before training.</p>
+    <ul class="task-list">
+      <li><span class="task-num">a</span>Print <strong>basic statistics</strong> for all columns (mean, min, max, std).</li>
+      <li><span class="task-num">b</span>Print the <strong>average exam score</strong>.</li>
+    </ul>
+    <div class="code-area">
+      <div class="code-area-head"><span class="pd"></span> Write your code here in Colab</div>
+      <pre># Your code for Question 2</pre>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ Q3 ════════════════════════════════════════════════════ -->
+<div class="qcard">
+  <div class="qcard-head">
+    <div class="q-num">3</div>
+    <div class="q-title">
+      <h3>Visualize the Data</h3>
+      <p>matplotlib · scatter plot · title · labels</p>
+    </div>
+    <div class="q-marks">2 marks</div>
+  </div>
+  <div class="qcard-body">
+    <p>Drawing charts helps you understand the relationship between variables before training.</p>
+    <ul class="task-list">
+      <li><span class="task-num">a</span>Draw a <strong>scatter plot</strong> with <code style="font-family:'IBM Plex Mono',monospace">hours_studied</code> on the x-axis and <code style="font-family:'IBM Plex Mono',monospace">exam_score</code> on the y-axis.</li>
+      <li><span class="task-num">b</span>Add a <strong>title</strong> to the chart.</li>
+      <li><span class="task-num">c</span>Add an <strong>x-axis label</strong> and a <strong>y-axis label</strong>.</li>
+      <li><span class="task-num">d</span>Display the chart.</li>
+    </ul>
+    <div class="code-area">
+      <div class="code-area-head"><span class="pd"></span> Write your code here in Colab</div>
+      <pre># Your code for Question 3</pre>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ Q4 ════════════════════════════════════════════════════ -->
+<div class="qcard">
+  <div class="qcard-head">
+    <div class="q-num">4</div>
+    <div class="q-title">
+      <h3>Prepare the Data</h3>
+      <p>features · label · train / test split</p>
+    </div>
+    <div class="q-marks">1 mark</div>
+  </div>
+  <div class="qcard-body">
+    <p>Before training, you must separate inputs from outputs and split the data into two sets.</p>
+    <ul class="task-list">
+      <li><span class="task-num">a</span>Create <strong>X</strong> (features) using <code style="font-family:'IBM Plex Mono',monospace">hours_studied</code> and <code style="font-family:'IBM Plex Mono',monospace">previous_score</code>.</li>
+      <li><span class="task-num">b</span>Create <strong>y</strong> (label) using <code style="font-family:'IBM Plex Mono',monospace">exam_score</code>.</li>
+      <li><span class="task-num">c</span>Split into <strong>80% training</strong> and <strong>20% testing</strong>.</li>
+      <li><span class="task-num">d</span>Print the number of samples in each set.</li>
+    </ul>
+    <div class="code-area">
+      <div class="code-area-head"><span class="pd"></span> Write your code here in Colab</div>
+      <pre># Your code for Question 4</pre>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ Q5 ════════════════════════════════════════════════════ -->
+<div class="qcard">
+  <div class="qcard-head">
+    <div class="q-num">5</div>
+    <div class="q-title">
+      <h3>Train the Model</h3>
+      <p>LinearRegression · fit · weights · bias</p>
+    </div>
+    <div class="q-marks">2 marks</div>
+  </div>
+  <div class="qcard-body">
+    <p>Train a Linear Regression model on the training data and inspect what it learned.</p>
+    <ul class="task-list">
+      <li><span class="task-num">a</span>Create a <strong>LinearRegression</strong> model.</li>
+      <li><span class="task-num">b</span>Train the model using the training data.</li>
+      <li><span class="task-num">c</span>Print the <strong>weights</strong> (one number per feature — called coefficients).</li>
+      <li><span class="task-num">d</span>Print the <strong>bias</strong> (called intercept).</li>
+    </ul>
+    <div class="code-area">
+      <div class="code-area-head"><span class="pd"></span> Write your code here in Colab</div>
+      <pre># Your code for Question 5</pre>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ Q6 ════════════════════════════════════════════════════ -->
+<div class="qcard">
+  <div class="qcard-head">
+    <div class="q-num">6</div>
+    <div class="q-title">
+      <h3>Predict and Evaluate</h3>
+      <p>predict · actual vs predicted · RMSE · R²</p>
+    </div>
+    <div class="q-marks">2 marks</div>
+  </div>
+  <div class="qcard-body">
+    <p>Use the trained model to make predictions and then measure how accurate it is.</p>
+    <ul class="task-list">
+      <li><span class="task-num">a</span>Predict exam scores for the <strong>test set</strong>.</li>
+      <li><span class="task-num">b</span>Print each <strong>actual score</strong> side by side with its <strong>predicted score</strong>.</li>
+      <li><span class="task-num">c</span>Calculate and print the <strong>RMSE</strong> — how far off the predictions are on average. <em>Lower = better.</em></li>
+      <li><span class="task-num">d</span>Calculate and print the <strong>R² score</strong> — how well the model fits. <em>Closer to 1.0 = better.</em></li>
+    </ul>
+    <div class="code-area">
+      <div class="code-area-head"><span class="pd"></span> Write your code here in Colab</div>
+      <pre># Your code for Question 6</pre>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ BONUS ══════════════════════════════════════════════════ -->
+<div class="qcard" style="border-color:rgba(217,119,6,.3)">
+  <div class="qcard-head" style="background:#fffbeb">
+    <div class="q-num" style="background:linear-gradient(135deg,#d97706,#f59e0b)">⭐</div>
+    <div class="q-title">
+      <h3>Bonus — Plot Actual vs Predicted</h3>
+      <p>Not graded · good practice</p>
+    </div>
+    <div class="q-marks" style="-webkit-text-fill-color:var(--yellow);border-color:rgba(217,119,6,.3);background-color:rgba(217,119,6,.06)">Bonus</div>
+  </div>
+  <div class="qcard-body">
+    <p>Draw a chart that shows the <strong>actual</strong> exam scores on the x-axis and the model's <strong>predicted</strong> scores on the y-axis. Add a diagonal dashed line — points close to that line mean the model predicted well.</p>
+    <p style="color:var(--muted);font-size:0.82rem;margin-top:8px">This question has no marks — it is just good practice for visualizing model performance.</p>
+    <div class="code-area">
+      <div class="code-area-head"><span class="pd"></span> Write your code here in Colab</div>
+      <pre># Your code for the Bonus question</pre>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MARKING SCHEME ════════════════════════════════════════ -->
+<div class="qcard">
+  <div class="qcard-head">
+    <div class="q-num" style="background:linear-gradient(135deg,#374151,#64748b)">📊</div>
+    <div class="q-title">
+      <h3>Marking Scheme</h3>
+      <p>For instructor reference</p>
+    </div>
+    <div class="q-marks" style="-webkit-text-fill-color:var(--green);border-color:rgba(5,150,105,.3);background-color:rgba(5,150,105,.06)">10 marks</div>
+  </div>
+  <div class="qcard-body">
+    <table class="mark-table">
+      <thead>
+        <tr>
+          <th style="width:40px">Q</th>
+          <th>Topic</th>
+          <th>What is checked</th>
+          <th style="width:70px">Marks</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>1</strong></td>
+          <td>Load Data</td>
+          <td>DataFrame created, shape and column names printed correctly</td>
+          <td><span class="mark-pill">2</span></td>
+        </tr>
+        <tr>
+          <td><strong>2</strong></td>
+          <td>Explore</td>
+          <td>describe() output correct, average exam score printed</td>
+          <td><span class="mark-pill">1</span></td>
+        </tr>
+        <tr>
+          <td><strong>3</strong></td>
+          <td>Visualize</td>
+          <td>Scatter plot displayed with title, x-label, and y-label</td>
+          <td><span class="mark-pill">2</span></td>
+        </tr>
+        <tr>
+          <td><strong>4</strong></td>
+          <td>Prepare</td>
+          <td>X and y selected correctly, split 80/20, sample counts printed</td>
+          <td><span class="mark-pill">1</span></td>
+        </tr>
+        <tr>
+          <td><strong>5</strong></td>
+          <td>Train</td>
+          <td>Model created and fitted, weights and bias printed</td>
+          <td><span class="mark-pill">2</span></td>
+        </tr>
+        <tr>
+          <td><strong>6</strong></td>
+          <td>Evaluate</td>
+          <td>Predictions made, actual vs predicted printed, RMSE and R² calculated</td>
+          <td><span class="mark-pill">2</span></td>
+        </tr>
+        <tr style="background:#f0fdf4">
+          <td colspan="3"><strong>Total</strong></td>
+          <td><strong>10</strong></td>
+        </tr>
+      </tbody>
+    </table>
+    <div style="margin-top:14px;padding:11px 16px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:6px;font-size:0.82rem;color:#166534">
+      <strong>✅ Full marks:</strong> All 6 questions answered with working code + all cells run without errors + name and ID filled in at the top.
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SUBMISSION CHECKLIST ══════════════════════════════════ -->
+<div class="qcard">
+  <div class="qcard-head">
+    <div class="q-num" style="background:linear-gradient(135deg,#059669,#34d399)">✓</div>
+    <div class="q-title">
+      <h3>Submission Checklist</h3>
+      <p>Check before you submit</p>
+    </div>
+  </div>
+  <div class="qcard-body">
+    <ul class="checklist">
+      <li><span class="check-box"></span>My <strong>name</strong> and <strong>student ID</strong> are at the top of the notebook</li>
+      <li><span class="check-box"></span>Q1 — DataFrame printed with shape and column names ✅</li>
+      <li><span class="check-box"></span>Q2 — Statistics and average score printed ✅</li>
+      <li><span class="check-box"></span>Q3 — Scatter plot shown with title and labels ✅</li>
+      <li><span class="check-box"></span>Q4 — X, y created and split into train/test ✅</li>
+      <li><span class="check-box"></span>Q5 — Model trained, weights and bias printed ✅</li>
+      <li><span class="check-box"></span>Q6 — Predictions, RMSE, and R² printed ✅</li>
+      <li><span class="check-box"></span>All cells run with <strong>no errors</strong></li>
+      <li><span class="check-box"></span>File saved and uploaded as <code style="font-family:'IBM Plex Mono',monospace">.ipynb</code></li>
+    </ul>
+  </div>
+</div>
+
+</div><!-- /page -->
+
+<footer>
+  <strong>Alaa Albalawi</strong> &nbsp;·&nbsp; CSC1403 — Lab 2 &nbsp;·&nbsp; University of Tabuk
+</footer>
+
+</body>
+</html>
